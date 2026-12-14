@@ -18,12 +18,27 @@ Scratch project ──init──▶ local Git repository ──publish──▶ 
                           README, Actions, forms
 ```
 
+| Step | What you do | What you use |
+| --- | --- | --- |
+| 1 | Decide which project to move and have its URL or .sb3 file ready | Scratch |
+| 2 | Make the local repository (`init`) | This tool |
+| 3 | Check what you got | The file list and the README |
+| 4 | Create the repository on GitHub and push it (`publish`) | This tool and GitHub CLI |
+| 5 | Open the project folder in Plus Editor | Chrome or Edge |
+| 6 | Decide what happens on Scratch | Scratch and Actions |
+
 ## Requirements
 
 - A GitHub account
-- Node.js 24 or later (comes with `npx`)
-- Git, with `user.name` and `user.email` set. For a public repository, your GitHub `noreply` address keeps your real address private.
-- GitHub CLI (`gh`), signed in once with `gh auth login`
+- Node.js 24 or later, from [nodejs.org](https://nodejs.org/) (comes with `npx`)
+- Git, from [git-scm.com](https://git-scm.com/), with `user.name` and `user.email` set. For a public repository, your GitHub `noreply` address keeps your real address private.
+
+  ```bash
+  git config --global user.name "Your Name"
+  git config --global user.email "you@example.com"
+  ```
+
+- GitHub CLI (`gh`), from [cli.github.com](https://cli.github.com/), signed in once with `gh auth login`
 - Chrome or Edge: Plus Editor needs File System Access to read and write the project folder
 - Optional: [GitHub Desktop](https://desktop.github.com/) for push and pull, which the web version of Plus Editor leaves to other tools
 
@@ -51,6 +66,8 @@ This creates a Git repository in a folder named after the project (`scratch-<id>
 | `--lang ja\|en` | Language of the README and the forms | `ja` |
 | `--no-commit` | Stage the files without committing | — |
 
+If Git has no name and email configured, `init` stops with the files staged and prints the command to continue.
+
 ## 3. What you get
 
 | Path | Contents |
@@ -64,9 +81,30 @@ This creates a Git repository in a folder named after the project (`scratch-<id>
 | `.github/ISSUE_TEMPLATE/`, `.github/pull_request_template.md` | Bug and idea forms, and a pull request checklist |
 | `AGENTS.md`, `CLAUDE.md` | Working rules for coding agents such as Codex and Claude Code: share the folder with the Editor, check before committing, and leave merges and releases to a person |
 
+```text
+cat-adventure/
+├── README.md                 Description, how to play, how to work
+├── scratch-project.json      The Scratch project it came from
+├── project.source.json       Blocks, variables and sprite settings (formatted JSON)
+├── assets/                   Costumes, backdrops and sounds
+├── extensions/               Embedded extensions (if any)
+├── sb3-source.json           The project folder format and the order used when packing an SB3
+├── embedded-extensions.json  The list of embedded extensions
+├── .github/
+│   ├── workflows/check.yml          Checks every push and pull request and builds an SB3 to try
+│   ├── workflows/release.yml        Attaches the SB3 and its SHA-256 when a release is made
+│   ├── workflows/scratch-import.yml Brings the latest Scratch version in as a pull request
+│   ├── ISSUE_TEMPLATE/              Forms for bugs and for ideas and improvements
+│   └── pull_request_template.md
+├── AGENTS.md                 Working rules for coding agents
+├── CLAUDE.md                 Makes Claude Code read AGENTS.md
+├── .gitignore                Keeps generated files such as SB3 out
+└── .gitattributes            Normalises line endings and treats images and sounds as binary
+```
+
 The repository folder is the project folder. None of the project file names collide with README, LICENSE, `.github/`, `.gitignore`, `.gitattributes`, `AGENTS.md`, `CLAUDE.md` or `scratch-project.json`. When block palette settings are saved, Plus Editor also keeps `block-palette.json` at the root.
 
-SB3 files are not committed; GitHub Actions builds them from the project at the root.
+The Scratch project page's instructions and Notes and Credits are quoted in the README. SB3 files are not committed; GitHub Actions builds them from the project at the root.
 
 ## 4. Send it to GitHub (publish)
 
@@ -74,18 +112,36 @@ SB3 files are not committed; GitHub Actions builds them from the project at the 
 npx @kubohiroya/turbowarp-plus-project-folder-starter@0.4.7 publish cat-adventure
 ```
 
-Creates the repository with the GitHub CLI and pushes `main`. It is **private** unless you pass `--public`; `--name <[owner/]name>` changes the name or owner. `origin` is set to the HTTPS URL, which Plus Editor's GitHub connection uses; if git asks for a password over HTTPS, run `gh auth setup-git` once. It also turns on "Allow GitHub Actions to create and approve pull requests" for Import from Scratch; pass `--no-actions-prs` to leave that off.
+Creates the repository with the GitHub CLI and pushes `main`. It is **private** unless you pass `--public`; `--name <name>` changes the name, and `--name <organization>/<name>` creates it in an organization. `origin` is set to the HTTPS URL, which Plus Editor's GitHub connection uses; if git asks for a password over HTTPS, run `gh auth setup-git` once. It also turns on "Allow GitHub Actions to create and approve pull requests" for Import from Scratch; pass `--no-actions-prs` to leave that off.
+
+You do not have to use `publish`: create an empty repository on GitHub and push with `git remote add origin https://github.com/<you>/<name>.git` and `git push -u origin main`, or use GitHub Desktop's "Publish repository".
 
 ## 5. Open it in Plus Editor
 
-Open [Plus Editor](https://kubohiroya.github.io/turbowarp-plus-editor/editor.html) in Chrome or Edge, choose File → Open Folder…, and select the repository folder (for example `cat-adventure`). The repository folder is the project folder, so the project opens and Git is connected to it.
+Open [Plus Editor](https://kubohiroya.github.io/turbowarp-plus-editor/editor.html) in Chrome or Edge, choose File → Open Folder…, and select the repository folder (for example `cat-adventure`). The repository folder is the project folder, so the project opens and Git is connected to it. For the steps from here on, read [Developing a project on GitHub](https://kubohiroya.github.io/turbowarp-plus-editor/features/github/) (Japanese).
 
 ## 6. Decide what happens on Scratch
 
 - **Move now**: say in the Scratch project's Notes and Credits that development moved to GitHub, with the URL. To update Scratch, open a release's SB3 in the Scratch editor and choose Save now; Scratch cannot be written to from outside, so this step is manual.
-- **Keep editing on Scratch for a while**: after sharing a new version on Scratch, run Actions → Import from Scratch → Run workflow, or `reimport` locally. The import **replaces** the project files with the Scratch version and leaves README, `.github/` and the other repository files alone, so changes made on GitHub show up as removed in that pull request. Edit in one place at a time. `reimport` stops without changing anything while the project files have uncommitted changes.
+- **Keep editing on Scratch for a while**: after sharing a new version on Scratch, run Actions → Import from Scratch → Run workflow, or `reimport` locally. The import **replaces** the project files with the Scratch version and leaves README, `.github/` and the other repository files alone, so changes made on GitHub show up as removed in that pull request. Edit in one place at a time. `reimport` stops without changing anything while the project files have uncommitted changes. The same import can be run locally:
+
+  ```bash
+  cd cat-adventure
+  npx @kubohiroya/turbowarp-plus-project-folder-starter@0.4.6 reimport
+  git diff --stat
+  ```
 
 Pull requests opened by Actions do not start "Check project" on their own (a GitHub rule); close and reopen the pull request to run it.
+
+## Troubleshooting
+
+| Message or symptom | Cause and fix |
+| --- | --- |
+| `is not shared, or does not exist` | The project is not shared, or the URL is wrong. Save an `.sb3` from Scratch and pass that |
+| `still in the Scratch 2 format` | An old-format project. Open it in the Scratch editor, save an `.sb3` and pass that |
+| `already exists and is not empty` | Pass a different folder with `--dir`. Existing files are left alone |
+| `gh … failed` | Check the sign-in with `gh auth status`. If a repository of that name exists, change it with `--name` |
+| Plus Editor cannot open the project folder | A project that contains TurboWarp custom fonts cannot be opened as a project folder yet. Projects made in Scratch never contain them. A project with embedded or custom extensions can be opened and saved in Plus Editor |
 
 ## Commands
 
@@ -106,7 +162,7 @@ Options not shown above:
 | `fetch` | `--output <file.sb3>` | Where to save the download (default: `<id>.sb3` in the current folder); an existing file is never overwritten |
 | (none) | `--help`, `--version` | Print the usage, or the starter version |
 
-The JavaScript API exports `initProject`, `publishProject`, `reimportProject` and `fetchScratchProject`.
+`--help` prints every option. The JavaScript API exports `initProject`, `publishProject`, `reimportProject` and `fetchScratchProject`.
 
 ## Development
 
