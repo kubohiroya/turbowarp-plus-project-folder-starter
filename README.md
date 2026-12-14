@@ -92,6 +92,16 @@ Pull requests opened by Actions do not start "Check project" on their own (a Git
 | `reimport [<URL\|ID\|.sb3>]` | Replace the project files with a newer version (default: the recorded Scratch project) |
 | `fetch <URL\|ID>` | Only download a shared Scratch project as `.sb3` |
 
+Options not shown above:
+
+| Command | Option | Meaning |
+| --- | --- | --- |
+| `publish` | `--private` | Make the repository private (the default; cannot be combined with `--public`) |
+| `reimport` | `--dir <folder>` | The repository folder to update (default: the current folder) |
+| `reimport` | `--summary <file.md>` | Write a Markdown summary of the import (source and the number of added, modified and removed files) to this file; the generated Import from Scratch workflow uses it as the pull request title and body |
+| `fetch` | `--output <file.sb3>` | Where to save the download (default: `<id>.sb3` in the current folder); an existing file is never overwritten |
+| (none) | `--help`, `--version` | Print the usage, or the starter version |
+
 The JavaScript API exports `initProject`, `publishProject`, `reimportProject` and `fetchScratchProject`.
 
 ## Development

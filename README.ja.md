@@ -156,6 +156,16 @@ Actions が作ったプルリクエストでは、GitHub の仕様で「Check pr
 | `reimport [<URL\|ID\|.sb3>]` | 作品のファイルを新しい版で置き換える（既定は記録した Scratch の作品） |
 | `fetch <URL\|ID>` | Scratch の共有作品を `.sb3` としてダウンロードするだけ |
 
+上に載せていないオプション:
+
+| コマンド | オプション | 意味 |
+| --- | --- | --- |
+| `publish` | `--private` | リポジトリを非公開にする（既定。`--public` とは同時に指定できません） |
+| `reimport` | `--dir <フォルダ>` | 更新するリポジトリのフォルダ（既定は現在のフォルダ） |
+| `reimport` | `--summary <file.md>` | 取り込みの要約（取り込み元と、追加・変更・削除したファイルの数）を Markdown でこのファイルに書く。生成される Import from Scratch の workflow が、プルリクエストの題名と本文に使います |
+| `fetch` | `--output <file.sb3>` | ダウンロードの保存先（既定は現在のフォルダの `<id>.sb3`）。既存のファイルは上書きしません |
+| （なし） | `--help`、`--version` | 使い方、またはこのツールの版を表示する |
+
 `--help` ですべてのオプションを表示します。JavaScript からは `initProject`・`publishProject`・`reimportProject`・`fetchScratchProject` を使えます。
 
 ## 開発
