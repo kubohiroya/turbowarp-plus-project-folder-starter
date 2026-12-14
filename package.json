@@ -1,6 +1,6 @@
 {
   "name": "@kubohiroya/turbowarp-plus-project-folder-starter",
-  "version": "0.4.8",
+  "version": "0.4.9",
   "description": "Create a Git repository with an sb3-toolchain project folder, checks and release workflows",
   "type": "module",
   "license": "MPL-2.0",
