@@ -122,12 +122,14 @@ Open [Plus Editor](https://kubohiroya.github.io/turbowarp-plus-editor/editor.htm
 
 ## 6. Decide what happens on Scratch
 
+The Scratch project page stays where it is after the move. Decide where the project will be edited.
+
 - **Move now**: say in the Scratch project's Notes and Credits that development moved to GitHub, with the URL. To update Scratch, open a release's SB3 in the Scratch editor and choose Save now; Scratch cannot be written to from outside, so this step is manual.
-- **Keep editing on Scratch for a while**: after sharing a new version on Scratch, run Actions → Import from Scratch → Run workflow, or `reimport` locally. The import **replaces** the project files with the Scratch version and leaves README, `.github/` and the other repository files alone, so changes made on GitHub show up as removed in that pull request. Edit in one place at a time. `reimport` stops without changing anything while the project files have uncommitted changes. The same import can be run locally:
+- **Keep editing on Scratch for a while**: after sharing a new version on Scratch, run Actions → Import from Scratch → Run workflow, or `reimport` locally. The differences from the latest Scratch version arrive as a pull request, so review them block by block before merging. The import **replaces** the project files with the Scratch version and leaves README, `.github/` and the other repository files alone, so changes made on GitHub show up as removed in that pull request. Edit in one place at a time. `reimport` stops without changing anything while the project files have uncommitted changes. The same import can be run locally:
 
   ```bash
   cd cat-adventure
-  npx @kubohiroya/turbowarp-plus-project-folder-starter@0.4.6 reimport
+  npx @kubohiroya/turbowarp-plus-project-folder-starter@0.4.8 reimport
   git diff --stat
   ```
 
