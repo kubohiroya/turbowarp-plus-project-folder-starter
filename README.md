@@ -53,8 +53,8 @@ Projects shared on Scratch are licensed under [CC BY-SA 2.0](https://creativecom
 ## 2. Make the local repository (init)
 
 ```bash
-npx @kubohiroya/turbowarp-plus-project-folder-starter@0.4.8 init https://scratch.mit.edu/projects/123456789/ --lang en
-npx @kubohiroya/turbowarp-plus-project-folder-starter@0.4.8 init ~/Downloads/cat-adventure.sb3 --dir cat-adventure --lang en
+npx @kubohiroya/turbowarp-plus-project-folder-starter@0.4.9 init https://scratch.mit.edu/projects/123456789/ --lang en
+npx @kubohiroya/turbowarp-plus-project-folder-starter@0.4.9 init ~/Downloads/cat-adventure.sb3 --dir cat-adventure --lang en
 ```
 
 This creates a Git repository in a folder named after the project (`scratch-<id>` when the title has no Latin letters) and makes the first commit. Only the download from Scratch touches the network; nothing is sent to GitHub yet.
@@ -109,7 +109,7 @@ The Scratch project page's instructions and Notes and Credits are quoted in the 
 ## 4. Send it to GitHub (publish)
 
 ```bash
-npx @kubohiroya/turbowarp-plus-project-folder-starter@0.4.8 publish cat-adventure
+npx @kubohiroya/turbowarp-plus-project-folder-starter@0.4.9 publish cat-adventure
 ```
 
 Creates the repository with the GitHub CLI and pushes `main`. It is **private** unless you pass `--public`; `--name <name>` changes the name, and `--name <organization>/<name>` creates it in an organization. `origin` is set to the HTTPS URL, which Plus Editor's GitHub connection uses; if git asks for a password over HTTPS, run `gh auth setup-git` once. It also turns on "Allow GitHub Actions to create and approve pull requests" for Import from Scratch; pass `--no-actions-prs` to leave that off.
@@ -129,7 +129,7 @@ The Scratch project page stays where it is after the move. Decide where the proj
 
   ```bash
   cd cat-adventure
-  npx @kubohiroya/turbowarp-plus-project-folder-starter@0.4.8 reimport
+  npx @kubohiroya/turbowarp-plus-project-folder-starter@0.4.9 reimport
   git diff --stat
   ```
 
