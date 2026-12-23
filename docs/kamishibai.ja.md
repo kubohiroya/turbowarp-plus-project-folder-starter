@@ -55,3 +55,9 @@ done
 3件目は公開版とは別に、[My-Urashima #30](https://github.com/kubohiroya/turbowarp-kamishibai-samples-my-urashima/issues/30) の短い台本を紙芝居 App 4.0.124 の `build-dsl4` で `--runtime-binding remote-cacheable --runtime-version 4.0.124` と指定して生成した例です。生成後に `node scripts/check-kamishibai.mjs /path/to/lesson.sb3` で確認します。作品には `kamishibaiRuntime` があり、`turboWarpPlus` 宣言はありません。CLI の往復に加え、`prepareProjectFolder` と `unpackSb3` の出力がともに `validateSourceFiles` を通り、作品データと画面設定が保持されることを確認しました。授業用テンプレートはこの生成方式を候補にします。
 
 公開2件の `turboWarpPlus` 宣言に対し、Starter の `prepareProjectFolder` と sb3-toolchain/browser の `unpackSb3` はともに `Plus extension manifests are not supported in project folders.` を返しました。宣言を削除すると拡張の読込条件が変わるため、保持します。CLI での往復は、公開版 Editor でのフォルダ読込・編集・再保存・上演を保証しません。[Editor #1122](https://github.com/kubohiroya/turbowarp-plus-editor/issues/1122) で実際に使う経路を確認します。
+
+### 版を固定した拡張参照の追加検証
+
+[ブラウザー検査の変更](https://github.com/kubohiroya/sb3-toolchain/pull/149)をローカルビルドし、Starter の `prepareProjectFolder` からも同じ `validateSourceFiles` に通しました。上記の公開2件と、`turboWarpPlus` 宣言を持つ実習用の最小作品（SHA-256 `46093cc4ad1851508b652bb6ff52b48709acfa69cba8da0d3cddb9deedc11d6e`、画像5点、音声2点、全9項目）で、いずれも宣言を維持したまま両経路が成功しました。3件目は上表の試作版と異なる入力です。
+
+固定済みの依存版 0.35.3 は、これまでどおり Plus 宣言を拒否します。動作を有効にするには、上流の変更を含む公開版への依存更新が必要です。参照先の拡張コードの取得時にはハッシュを検証し、実行可否を別に判断します。

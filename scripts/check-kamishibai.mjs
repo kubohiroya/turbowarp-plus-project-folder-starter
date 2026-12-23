@@ -68,7 +68,7 @@ try {
             }
             probes[name] = 'accepted';
         } catch (error) {
-            if (!error.message.includes('Plus extension manifests are not supported')) throw error;
+            if (error.code !== 'unsupported-project') throw error;
             probes[name] = error.message;
         }
     }
