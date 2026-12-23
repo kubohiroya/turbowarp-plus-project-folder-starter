@@ -60,4 +60,4 @@ done
 
 [ブラウザー検査の変更](https://github.com/kubohiroya/sb3-toolchain/pull/149)をローカルビルドし、Starter の `prepareProjectFolder` からも同じ `validateSourceFiles` に通しました。上記の公開2件と、`turboWarpPlus` 宣言を持つ実習用の最小作品（SHA-256 `46093cc4ad1851508b652bb6ff52b48709acfa69cba8da0d3cddb9deedc11d6e`、画像5点、音声2点、全9項目）で、いずれも宣言を維持したまま両経路が成功しました。3件目は上表の試作版と異なる入力です。
 
-固定済みの依存版 0.35.3 は、これまでどおり Plus 宣言を拒否します。動作を有効にするには、上流の変更を含む公開版への依存更新が必要です。参照先の拡張コードの取得時にはハッシュを検証し、実行可否を別に判断します。
+Starter 0.5.0 は sb3-toolchain 0.39.0 を使用し、版と SHA-256 を固定した jsDelivr npm 参照を保持します。参照先の拡張コードの取得時にはハッシュを検証し、実行可否を別に判断します。
