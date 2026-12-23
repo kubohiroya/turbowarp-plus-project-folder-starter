@@ -6,7 +6,7 @@ import {mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {buildSb3, validateSb3Source} from '@kubohiroya/sb3-toolchain';
-import {unpackSb3} from '@kubohiroya/sb3-toolchain/browser';
+import {unpackSb3, validateSourceFiles} from '@kubohiroya/sb3-toolchain/browser';
 import {unzipSync, strFromU8} from 'fflate';
 import {parse} from 'yaml';
 import {initProject, prepareProjectFolder, toolchainVersion} from '../dist/index.js';
@@ -59,7 +59,13 @@ try {
     const probes = {};
     for (const [name, probe] of Object.entries({prepareProjectFolder, unpackSb3})) {
         try {
-            await probe(bytes);
+            const result = await probe(bytes);
+            const files = result.files ?? result;
+            await validateSourceFiles(files);
+            assert.deepEqual(JSON.parse(strFromU8(files.get('project.source.json'))), project);
+            if (original['tw-plus/workspace.json']) {
+                assert.deepEqual(new Uint8Array(files.get('.tw-plus/workspace.json')), original['tw-plus/workspace.json']);
+            }
             probes[name] = 'accepted';
         } catch (error) {
             if (!error.message.includes('Plus extension manifests are not supported')) throw error;
