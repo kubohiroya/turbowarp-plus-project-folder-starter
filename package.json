@@ -1,6 +1,6 @@
 {
   "name": "@kubohiroya/turbowarp-plus-project-folder-starter",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Create a Git repository with an sb3-toolchain project folder, checks and release workflows",
   "type": "module",
   "license": "MPL-2.0",
@@ -60,8 +60,8 @@
   },
   "dependencies": {
     "@kubohiroya/sb3-toolchain": "0.39.0",
-    "fflate": "0.8.3",
-    "isomorphic-git": "1.44.19"
+    "fflate": "0.8.4",
+    "isomorphic-git": "1.45.16"
   },
   "devDependencies": {
     "@types/node": "24.19.4",
