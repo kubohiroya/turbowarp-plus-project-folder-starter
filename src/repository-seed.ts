@@ -2,6 +2,7 @@ import {mkdtemp, readdir, readFile, rm, writeFile} from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import {importSb3, validateSb3Source} from '@kubohiroya/sb3-toolchain';
+import {validateSourceFiles} from '@kubohiroya/sb3-toolchain/browser';
 import {unzipSync} from 'fflate';
 import {toolchainVersion} from './project.js';
 import {composeRepositorySeed, type SeedOptions} from './seed.js';
@@ -44,12 +45,12 @@ export async function prepareProjectFolder(sb3: Uint8Array) {
         await importSb3({inputPath, outputDirectory, protectedRoot: root});
         await validateSb3Source(outputDirectory);
 
-        const project = JSON.parse(await readFile(path.join(outputDirectory, 'project.source.json'), 'utf8'));
-        if (project.turboWarpPlus !== undefined) {
-            throw new Error('Plus extension manifests are not supported in project folders.');
-        }
         const files = new Map<string, Uint8Array>();
         await readSource(outputDirectory, files, '');
+        // Use the installed browser toolchain's policy for Plus manifests. Older releases
+        // still reject them. No fallback strips declarations, pins or runtime requests.
+        const project = JSON.parse(new TextDecoder().decode(files.get('project.source.json')));
+        if (project.turboWarpPlus !== undefined) validateSourceFiles(files);
         return files;
     } finally {
         await rm(root, {recursive: true, force: true});

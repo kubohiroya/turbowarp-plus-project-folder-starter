@@ -7,9 +7,10 @@ import path from 'node:path';
 import {after, before, describe, test} from 'node:test';
 import {strToU8, unzipSync, zipSync} from 'fflate';
 import {parse as parseYaml} from 'yaml';
+import {unpackSb3} from '@kubohiroya/sb3-toolchain/browser';
 import {buildSb3, validateSb3Source} from '@kubohiroya/sb3-toolchain';
 import {
-    fetchScratchProject, initProject, parseScratchProjectId, reimportProject, renderTemplates, slugify, ScratchFetchError
+    fetchScratchProject, initProject, parseScratchProjectId, prepareProjectFolder, reimportProject, renderTemplates, slugify, ScratchFetchError
 } from '../dist/index.js';
 
 const svg = (color) => strToU8(`<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="10" height="10" fill="${color}"/></svg>`);
@@ -311,4 +312,37 @@ describe('initProject and reimportProject', () => {
         await assert.rejects(initProject({input, directory}), /not empty/);
         assert.equal(await readFile(path.join(directory, 'keep.txt'), 'utf8'), 'mine');
     });
+});
+
+test('repository seeds follow the browser validator for pinned Plus references', async () => {
+    const script = {
+        id: 'exampleExtension',
+        source: {type: 'remote-cacheable', url: 'https://cdn.jsdelivr.net/npm/@example/demo@1.2.3/dist/main.js'},
+        execution: 'unsandboxed',
+        sha256: 'ab'.repeat(32)
+    };
+    const image = svg('red');
+    const archive = (extension) => zipSync({
+        ...unzipSync(sb3(image)),
+        'project.json': strToU8(JSON.stringify({
+            ...project(image), extensions: [script.id], extensionURLs: {},
+            turboWarpPlus: {schemaVersion: 1, extensions: [extension]}
+        }))
+    });
+    const invalid = archive({...script, sha256: 'missing'});
+    await assert.rejects(prepareProjectFolder(invalid), {code: 'unsupported-project'});
+
+    const bytes = archive(script);
+    let browser;
+    try {
+        browser = unpackSb3(bytes);
+    } catch (error) {
+        // Before pinned references were supported, both paths must fail closed.
+        assert.equal(error.code, 'unsupported-project');
+        await assert.rejects(prepareProjectFolder(bytes), {code: error.code});
+        return;
+    }
+    const files = await prepareProjectFolder(bytes);
+    assert.deepEqual(new Uint8Array(files.get('project.source.json')), browser.files.get('project.source.json'));
+    assert.deepEqual(JSON.parse(new TextDecoder().decode(files.get('project.source.json'))).turboWarpPlus.extensions, [script]);
 });
