@@ -1,5 +1,5 @@
 import {execFile} from 'node:child_process';
-import {cp, mkdtemp, mkdir, readdir, readFile, rm, stat, writeFile} from 'node:fs/promises';
+import {cp, lstat, mkdtemp, mkdir, readdir, readFile, rm, stat, writeFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
@@ -21,11 +21,10 @@ export const toolchainVersion: string = require('@kubohiroya/sb3-toolchain/packa
 export const manifestFileName = 'scratch-project.json';
 
 /**
- * The files and folders of a project folder: the sb3-toolchain v1 files, plus `block-palette.json`, which the
- * Editor adds for block palette settings. Since 0.3.0 they sit at the repository root, next to README.md,
- * LICENSE, .github/ and the other repository files, none of which share these names.
+ * Entries managed by the starter at the repository root. Own the workspace file only,
+ * so replacing the project never deletes unrelated files in .tw-plus/.
  */
-export const projectEntries: readonly string[] = ['project.source.json', 'sb3-source.json', 'embedded-extensions.json', 'block-palette.json', 'assets', 'extensions'];
+export const projectEntries: readonly string[] = ['project.source.json', 'sb3-source.json', 'embedded-extensions.json', 'block-palette.json', '.tw-plus/workspace.json', 'assets', 'extensions'];
 
 /** The value of `projectDirectory` in scratch-project.json: the project is at the repository root. */
 export const rootProjectDirectory = '.';
@@ -188,7 +187,7 @@ export async function initProject(options: InitOptions): Promise<InitResult> {
         };
         const files = await renderTemplates({title, sb3Name, toolchainVersion, starterVersion, language, scratch: input.scratch});
         files.set(manifestFileName, `${JSON.stringify(manifest, null, 2)}\n`);
-        const collisions = [...files.keys()].filter(file => projectEntries.includes(file.split('/')[0]));
+        const collisions = [...files.keys()].filter(file => projectEntries.some(entry => file === entry || file.startsWith(entry + '/') || entry.startsWith(file + '/')));
         if (collisions.length) throw new Error(`Repository files would overwrite project files: ${collisions.join(', ')}`);
         for (const [file, content] of files) {
             await mkdir(path.dirname(path.join(directory, file)), {recursive: true});
@@ -289,6 +288,11 @@ export async function reimportProject(options: ReimportOptions): Promise<Reimpor
 }
 
 async function reimportAtRoot(directory: string, sb3Path: string) {
+    // A nested workspace path must not traverse a symlink when we replace the project.
+    const parent = await lstat(path.join(directory, '.tw-plus')).catch((error: NodeJS.ErrnoException) => {
+        if (error.code !== 'ENOENT') throw error;
+    });
+    if (parent && !parent.isDirectory()) throw new Error('Expected .tw-plus to be a directory in the project.');
     const staged = await importIntoStaging(sb3Path, directory);
     try {
         if (staged.result.changed) {

@@ -101,6 +101,8 @@ neko-adventure/
 
 リポジトリのフォルダがそのまま作品フォルダ（sb3-toolchain v1 形式）です。作品のファイル（`project.source.json`・`sb3-source.json`・`embedded-extensions.json`・`assets/`・`extensions/`）はルートに置き、README・LICENSE・`.github/`・`.gitignore`・`.gitattributes`・`AGENTS.md`・`CLAUDE.md`・`scratch-project.json` と名前は重なりません。ブロックパレットの設定を保存すると、Plus Editor が `block-palette.json` もルートに置きます。
 
+SB3 内の `tw-plus/workspace.json` は、作品フォルダの `.tw-plus/workspace.json` として保持します。[紙芝居 DSL 4.0 の往復検証](docs/kamishibai.ja.md)に、台本の格納場所、ブラウザー API の制約と授業用の設定をまとめました。
+
 Scratch の作品ページにある「使い方」と「メモとクレジット」は README に引用として入ります。SB3 ファイルそのものはリポジトリに入れません。GitHub Actions が作品フォルダから作ります。
 
 ## 4. GitHub に送る（publish）

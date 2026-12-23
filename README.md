@@ -104,6 +104,8 @@ cat-adventure/
 
 The repository folder is the project folder. None of the project file names collide with README, LICENSE, `.github/`, `.gitignore`, `.gitattributes`, `AGENTS.md`, `CLAUDE.md` or `scratch-project.json`. When block palette settings are saved, Plus Editor also keeps `block-palette.json` at the root.
 
+An SB3’s `tw-plus/workspace.json` is preserved as `.tw-plus/workspace.json`. See the [DSL 4.0 round-trip checks (Japanese)](docs/kamishibai.ja.md) for script storage, browser API limitations and classroom setup.
+
 The Scratch project page's instructions and Notes and Credits are quoted in the README. SB3 files are not committed; GitHub Actions builds them from the project at the root.
 
 ## 4. Send it to GitHub (publish)
