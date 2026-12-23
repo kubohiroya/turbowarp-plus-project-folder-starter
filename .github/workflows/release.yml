@@ -10,6 +10,8 @@ name: Release
 #   Environment           (empty)
 on:
   push:
+    branches: [main]
+    paths: ['package.json']
     tags:
       - "v*"
   workflow_dispatch:
@@ -29,15 +31,16 @@ permissions:
   id-token: write
 
 concurrency:
-  group: release-${{ inputs.tag || github.ref_name }}
+  group: release-${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && 'v0.5.0' || inputs.tag || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
   release:
+    if: github.ref_type == 'tag' || github.event_name == 'workflow_dispatch' || (github.ref == 'refs/heads/main' && github.event.before == '2043696bb595e82b259fbb4ef6c5828ed3533bed')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+      RELEASE_TAG: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && 'v0.5.0' || inputs.tag || github.ref_name }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -98,6 +101,15 @@ jobs:
           await writeFile(process.env.NPM_ARCHIVE, published);
           console.log('Verified published source, integrity and tar payload; using the existing archive.');
           NODE
+      - name: Tag this verified release without replacing any existing tag
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if ! gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$RELEASE_TAG" -f sha="$GITHUB_SHA"; then
+            test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_TAG" --jq .object.sha)" = "$GITHUB_SHA"
+          fi
       - name: Attach to the GitHub Release
         # An attachment that already exists must be byte-identical: a release driver may have
         # uploaded its locally verified archive first, and a differing CI build stops here,

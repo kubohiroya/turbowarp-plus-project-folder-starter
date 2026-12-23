@@ -333,15 +333,7 @@ test('repository seeds follow the browser validator for pinned Plus references',
     await assert.rejects(prepareProjectFolder(invalid), {code: 'unsupported-project'});
 
     const bytes = archive(script);
-    let browser;
-    try {
-        browser = unpackSb3(bytes);
-    } catch (error) {
-        // Before pinned references were supported, both paths must fail closed.
-        assert.equal(error.code, 'unsupported-project');
-        await assert.rejects(prepareProjectFolder(bytes), {code: error.code});
-        return;
-    }
+    const browser = unpackSb3(bytes);
     const files = await prepareProjectFolder(bytes);
     assert.deepEqual(new Uint8Array(files.get('project.source.json')), browser.files.get('project.source.json'));
     assert.deepEqual(JSON.parse(new TextDecoder().decode(files.get('project.source.json'))).turboWarpPlus.extensions, [script]);
