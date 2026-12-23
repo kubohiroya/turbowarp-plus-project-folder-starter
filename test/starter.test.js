@@ -7,7 +7,7 @@ import path from 'node:path';
 import {after, before, describe, test} from 'node:test';
 import {strToU8, unzipSync, zipSync} from 'fflate';
 import {parse as parseYaml} from 'yaml';
-import {validateSb3Source} from '@kubohiroya/sb3-toolchain';
+import {buildSb3, validateSb3Source} from '@kubohiroya/sb3-toolchain';
 import {
     fetchScratchProject, initProject, parseScratchProjectId, reimportProject, renderTemplates, slugify, ScratchFetchError
 } from '../dist/index.js';
@@ -183,6 +183,33 @@ describe('renderTemplates', () => {
 
 describe('initProject and reimportProject', () => {
     const git = (cwd, ...args) => execFileSync('git', args, {cwd, encoding: 'utf8', env: {...process.env, ...env}}).trim();
+
+    test('keeps the workspace on import, rebuild and reimport without owning other .tw-plus files', async () => {
+        const directory = path.join(work, 'workspace-repo');
+        const input = path.join(work, 'palette.sb3');
+        const archive = unzipSync(sb3(svg('blue')));
+        const palette = (group) => strToU8(JSON.stringify({
+            version: 1, savedAt: 0, slices: {blockPalette: {version: 1, stage: {groups: [group]}}}
+        }));
+        const file = '.tw-plus/workspace.json';
+        const writeInput = group => writeFile(input, zipSync({...archive, 'tw-plus/workspace.json': palette(group)}));
+        await writeInput('motion');
+        const result = await initProject({input, directory});
+        assert.ok(result.files.includes(file));
+        assert.equal(git(directory, 'ls-files', '--', file), file);
+        const outputPath = path.join(work, 'roundtrip.sb3');
+        await buildSb3({sourceDirectory: directory, outputPath});
+        assert.deepEqual(unzipSync(await readFile(outputPath))['tw-plus/workspace.json'], palette('motion'));
+
+        const local = path.join(directory, '.tw-plus', 'notes.txt');
+        await writeFile(local, 'private notes');
+        await writeInput('looks');
+        assert.equal((await reimportProject({directory, input})).changed, true);
+        assert.deepEqual(new Uint8Array(await readFile(path.join(directory, file))), palette('looks'));
+        assert.equal(await readFile(local, 'utf8'), 'private notes');
+        await writeInput('sound');
+        await assert.rejects(reimportProject({directory, input}), /uncommitted/);
+    });
 
     test('makes a committed repository from an .sb3 file, and re-imports a newer one', async () => {
         const input = path.join(work, 'My Game.sb3');
